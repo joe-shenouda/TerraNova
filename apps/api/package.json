@@ -1,0 +1,20 @@
+{
+  "name": "@terra/api",
+  "version": "0.0.1",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "node --watch src/server.ts",
+    "build": "node -e \"console.log('api: MVP uses ts-in-node style runtime; add tsx/tsup later')\"",
+    "lint": "node -e \"console.log('api: noop')\"",
+    "format": "node -e \"console.log('api: noop')\""
+  },
+  "dependencies": {
+    "@terra/shared": "workspace:*",
+    "fastify": "^4.28.1",
+    "@fastify/cors": "^9.0.1",
+    "@fastify/swagger": "^8.15.0",
+    "@fastify/swagger-ui": "^2.1.0",
+    "zod": "^3.23.8"
+  }
+}
