@@ -60,6 +60,7 @@ Other scripts: `pnpm -r build` (full production build), `pnpm lint`, `pnpm forma
 ### Configuration
 
 - Web to API: `NEXT_PUBLIC_API_BASE` (defaults to `http://localhost:4000`).
+- Cesium ion token (optional): `NEXT_PUBLIC_CESIUM_ION_TOKEN`. Without it the app runs on Cesium's default token and shows a warning notice; a free token from cesium.com removes the notice.
 - API port: `PORT` (defaults to `4000`).
 - Docker credentials (user and password `terra`) are development defaults; replace them for anything real.
 

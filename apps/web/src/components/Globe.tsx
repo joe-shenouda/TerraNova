@@ -14,6 +14,12 @@ export function Globe(props: { year: number }) {
       const Cesium = await import("cesium");
       if (destroyed) return;
 
+      // Optional: set a free Cesium ion token to drop the default-token notice.
+      const ionToken = process.env.NEXT_PUBLIC_CESIUM_ION_TOKEN;
+      if (ionToken) {
+        Cesium.Ion.defaultAccessToken = ionToken;
+      }
+
       viewer = new Cesium.Viewer(elRef.current!, {
         timeline: false,
         animation: false,
