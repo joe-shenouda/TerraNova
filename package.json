@@ -11,7 +11,8 @@
   "pnpm": {
     "overrides": {
       "postcss": ">=8.5.23",
-      "@fastify/static": ">=6.13.0"
+      "@fastify/static": ">=6.13.0",
+      "minimatch@^11.0.0": ">=11.0.10"
     }
   }
 }
