@@ -5,7 +5,7 @@ import { TopBar } from "../components/TopBar";
 import { LeftRail } from "../components/LeftRail";
 import { TimeSlider } from "../components/TimeSlider";
 import { InfoPanel } from "../components/InfoPanel";
-import { Globe } from "../components/Globe";
+import { Globe, type LayerState } from "../components/Globe";
 
 const API_BASE = process.env.NEXT_PUBLIC_API_BASE ?? "http://localhost:4000";
 
@@ -15,28 +15,51 @@ export default function Page() {
   const [panelOpen, setPanelOpen] = useState(true);
   const [search, setSearch] = useState<SearchResponse | null>(null);
   const [weather, setWeather] = useState<WeatherResponse | null>(null);
+  const [searchError, setSearchError] = useState<string | null>(null);
+  const [layers, setLayers] = useState<LayerState>({ lighting: true, atmosphere: true, fog: true });
 
   async function onSearch(q: string) {
     if (!q.trim()) return;
     setPanelOpen(true);
-    const res = await fetch(`${API_BASE}/search?q=${encodeURIComponent(q)}`);
-    const data = (await res.json()) as SearchResponse;
-    setSearch(data);
+    setActive("places");
+    setSearchError(null);
+    try {
+      const res = await fetch(API_BASE + "/search?q=" + encodeURIComponent(q));
+      if (!res.ok) throw new Error("HTTP " + res.status);
+      const data = (await res.json()) as SearchResponse;
+      setSearch(data);
 
-    const first = data.results?.[0];
-    if (first) {
-      const w = await fetch(`${API_BASE}/weather?lat=${first.lat}&lon=${first.lon}`);
-      setWeather((await w.json()) as WeatherResponse);
+      const first = data.results?.[0];
+      if (first) {
+        const w = await fetch(API_BASE + "/weather?lat=" + first.lat + "&lon=" + first.lon);
+        if (w.ok) setWeather((await w.json()) as WeatherResponse);
+      }
+    } catch {
+      setSearchError("Could not reach the Terra Nova API (" + API_BASE + "). Is the API running?");
     }
+  }
+
+  function onLayerChange(key: keyof LayerState) {
+    setLayers((prev) => ({ ...prev, [key]: !prev[key] }));
   }
 
   return (
     <div className="relative h-screen w-screen">
-      <Globe year={year} />
+      <Globe year={year} layers={layers} />
       <TopBar onSearch={onSearch} />
       <LeftRail active={active} onSelect={(k) => { setActive(k); setPanelOpen(true); }} />
       <TimeSlider value={year} onChange={setYear} />
-      <InfoPanel open={panelOpen} onClose={() => setPanelOpen(false)} search={search} weather={weather} />
+      <InfoPanel
+        open={panelOpen}
+        onClose={() => setPanelOpen(false)}
+        active={active}
+        search={search}
+        weather={weather}
+        searchError={searchError}
+        layers={layers}
+        onLayerChange={onLayerChange}
+        year={year}
+      />
     </div>
   );
 }

@@ -10,8 +10,8 @@ It is deliberately a foundation, not the finished planet-scale system: the seams
 
 | Part | What it does |
 |---|---|
-| **Web client** (`apps/web`) | Next.js 16 + React 19 app with a Cesium globe, top bar search, left rail of layers, a time slider and a collapsible info panel showing search results and weather for the first hit. Tailwind CSS 4 UI. |
-| **API service** (`apps/api`) | Fastify 5 service with CORS, Swagger UI at `/docs` and zod-validated routes. |
+| **Web client** (`apps/web`) | Next.js 16 + React 19 app with a Cesium globe, top bar search, left rail with working sections (Places, Layers, Weather, Social, Timeline), a time slider that moves the clock to 21 June of the selected year, and layer toggles (sun lighting, atmosphere, fog) that update the globe live. Tailwind CSS 4 UI. |
+| **API service** (`apps/api`) | Fastify 5 service with CORS, Swagger UI at `/docs` and zod-validated routes (validation errors return 400). Weather comes from Open-Meteo with a labelled fallback; sessions are stored in Postgres when `DATABASE_URL` is set and in memory otherwise. |
 | **Shared contracts** (`packages/shared`) | zod schemas and TypeScript types used by both the API and the web client (search, weather, sessions). |
 | **UI tokens** (`packages/ui`) | Design tokens consumed by the web client. |
 | **Infrastructure** (`infra`) | Docker Compose stack: PostGIS (PostgreSQL), Redis, MinIO object storage and Adminer database browser. |
@@ -22,8 +22,8 @@ It is deliberately a foundation, not the finished planet-scale system: the seams
 |---|---|---|
 | GET | `/health` | Service health |
 | GET | `/search?q=...` | Typed search results |
-| GET | `/weather?lat=...&lon=...` | Typed weather response (mock data for now) |
-| POST | `/sessions` | Create a session |
+| GET | `/weather?lat=...&lon=...` | Current weather from Open-Meteo (no key); falls back to a labelled sample when unreachable |
+| POST | `/sessions` | Create a session (Postgres when `DATABASE_URL` is set, otherwise in memory) |
 | GET | `/sessions` | List sessions |
 | GET | `/tiles/*` | Placeholder for a future tile service |
 
@@ -55,13 +55,15 @@ pnpm dev
 
 The web `dev` and `build` scripts first copy Cesium's static assets (workers, widgets, textures) into `apps/web/public/cesium` via `apps/web/scripts/copy-cesium.mjs`, so the globe renders without manual setup.
 
-Other scripts: `pnpm -r build` (full production build), `pnpm lint`, `pnpm format`.
+Other scripts: `pnpm -r build` (full production build), `pnpm test` (unit + API tests), `pnpm lint` (TypeScript check for the web app), `pnpm format`.
 
 ### Configuration
 
 - Web to API: `NEXT_PUBLIC_API_BASE` (defaults to `http://localhost:4000`).
 - Cesium ion token (optional): `NEXT_PUBLIC_CESIUM_ION_TOKEN`. Without it the app runs on Cesium's default token and shows a warning notice; a free token from cesium.com removes the notice.
 - API port: `PORT` (defaults to `4000`).
+- Sessions: `DATABASE_URL` (for example `postgres://terra:terra@localhost:5432/terra`). When it is set and reachable the API creates the `sessions` table if needed and stores sessions in Postgres; if the database is unreachable it logs a warning and falls back to the in-memory store so the API keeps working.
+- Weather: Open-Meteo is used by default (no API key). `WEATHER_API_URL` overrides the forecast endpoint (used by the tests); if the request fails, times out (6 s) or returns unexpected data the endpoint answers with a `source: "fallback"` sample instead of an error.
 - Docker credentials (user and password `terra`) are development defaults; replace them for anything real.
 
 ## Repo layout
@@ -69,15 +71,53 @@ Other scripts: `pnpm -r build` (full production build), `pnpm lint`, `pnpm forma
 ```text
 apps/
   web/                  Next.js 16 + React 19 + Cesium globe, Tailwind CSS 4
+    src/components/     Globe (layers + timeline), InfoPanel (sections), TopBar, LeftRail, TimeSlider
   api/                  Fastify 5 API with Swagger, zod-validated routes
+    src/app.ts          buildApp(): routes, validation, session store wiring
+    src/weather.ts      Open-Meteo client, WMO code table, fallback sample
+    src/sessionStore.ts memory + Postgres session stores
+    test/api.test.ts    node:test suite using Fastify inject (no network needed)
 packages/
   shared/               zod schemas + TypeScript types
+    test/contracts.test.ts  schema tests
   ui/                   design tokens
 infra/
   docker-compose.yml    PostGIS, Redis, MinIO, Adminer
 docs/
   architecture.md       how the MVP grows (gateway, streaming, AI inference)
   api-contracts.md      endpoint list
+Dockerfile.api          API image (Node 24, runs TypeScript natively)
+Dockerfile.web          web image (Next.js production build)
+```
+
+## Weather, sessions, layers and timeline
+
+- **Weather (live):** `GET /weather` calls Open-Meteo's `/v1/forecast` endpoint (`current=temperature_2m,relative_humidity_2m,wind_speed_10m,pressure_msl,weather_code`, wind in m/s) and maps the WMO weather code to a readable summary. The response carries `source: "open-meteo"`; when the upstream fails it returns a clearly labelled `source: "fallback"` sample. The Info panel shows a green **live · Open-Meteo** or an amber **fallback sample** badge.
+- **Sessions:** `POST /sessions` and `GET /sessions` use the in-memory store by default. With `DATABASE_URL` set, `sessionStore.ts` creates `sessions(id, title, mode, created_at)` in Postgres and persists sessions across restarts; if Postgres cannot be reached the API falls back to memory with a warning.
+- **Layer toggles:** the left rail **Layers** section switches sun lighting (day/night terminator), atmosphere glow and distance fog on the Cesium globe immediately.
+- **Timeline:** the year slider (1900-2100) sets the globe clock to 21 June of that year, 12:00 UTC, so the sun position and terminator follow the slider. Historical imagery reconstruction remains a stub.
+
+## Tests
+
+```bash
+pnpm test          # runs packages/shared and apps/api suites (Node's built-in test runner)
+pnpm --filter @terra/web lint   # tsc --noEmit
+```
+
+The API tests start a local mock Open-Meteo server and cover: health, search (and 400 on an empty query), live weather mapping, fallback on an unreachable host and on an upstream error status, out-of-range coordinates, session create/list, invalid session payloads (400), the tiles placeholder, the WMO code table and URL building. No network is required to run them.
+
+## Docker
+
+```bash
+# API on http://localhost:4000
+docker build -f Dockerfile.api -t terra-api .
+docker run --rm -p 4000:4000 terra-api
+# with Postgres sessions (for example the docker-compose PostGIS instance):
+docker run --rm -p 4000:4000 -e DATABASE_URL=postgres://terra:terra@host.docker.internal:5432/terra terra-api
+
+# Web on http://localhost:3000 (bakes the API URL into the client bundle at build time)
+docker build -f Dockerfile.web --build-arg NEXT_PUBLIC_API_BASE=http://localhost:4000 -t terra-web .
+docker run --rm -p 3000:3000 terra-web
 ```
 
 ## Tech stack
@@ -87,8 +127,9 @@ Next.js 16, React 19, Cesium, Tailwind CSS 4, TypeScript 7; Fastify 5, @fastify/
 ## Notes
 
 - The web build runs `next build --webpack` because `next.config.mjs` contains a custom `webpack()` config for Cesium, and Next 16's default Turbopack rejects a webpack config without a `turbopack` key.
-- Weather and session storage are in-memory mocks; restarting the API resets sessions.
-- Search, weather and tiles are placeholder contracts waiting for real providers.
+- Weather is live via Open-Meteo with a labelled fallback. Sessions are persisted in Postgres only when `DATABASE_URL` is configured; otherwise they are in memory and reset when the API restarts.
+- Search and tiles are still placeholder contracts waiting for real providers.
+- The Info panel **Social** and **Timeline** sections describe the seams that are not implemented yet (shared session feeds, historical imagery reconstruction).
 
 ## License
 

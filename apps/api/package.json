@@ -5,8 +5,10 @@
   "type": "module",
   "scripts": {
     "dev": "node --watch src/server.ts",
-    "build": "node -e \"console.log('api: MVP uses ts-in-node style runtime; add tsx/tsup later')\"",
-    "lint": "node -e \"console.log('api: noop')\"",
+    "start": "node src/server.ts",
+    "build": "node -e \"console.log('api: runs TypeScript directly on Node 24+')\"",
+    "test": "node --test test/*.test.ts",
+    "lint": "node -e \"console.log('api: lint noop')\"",
     "format": "node -e \"console.log('api: noop')\""
   },
   "dependencies": {
@@ -15,6 +17,10 @@
     "@fastify/cors": "^11.4.3",
     "@fastify/swagger": "^9.10.0",
     "@fastify/swagger-ui": "^6.1.5",
+    "pg": "^8.16.3",
     "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@types/pg": "^8.15.5"
   }
 }

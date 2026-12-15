@@ -6,7 +6,8 @@
     "dev": "pnpm -r --parallel dev",
     "build": "pnpm -r build",
     "lint": "pnpm -r lint",
-    "format": "pnpm -r format"
+    "format": "pnpm -r format",
+    "test": "pnpm --filter @terra/shared test && pnpm --filter @terra/api test"
   },
   "pnpm": {
     "overrides": {

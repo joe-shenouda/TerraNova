@@ -26,6 +26,7 @@ export const WeatherResponseSchema = z.object({
   windMps: z.number(),
   humidityPct: z.number(),
   pressureHpa: z.number(),
+  source: z.string().optional(),
 });
 
 export const CreateSessionRequestSchema = z.object({

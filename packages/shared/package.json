@@ -11,6 +11,7 @@
     "dev": "node -e \"console.log('shared: noop')\"",
     "build": "node -e \"console.log('shared: noop')\"",
     "lint": "node -e \"console.log('shared: noop')\"",
-    "format": "node -e \"console.log('shared: noop')\""
+    "format": "node -e \"console.log('shared: noop')\"",
+    "test": "node --test test/*.test.ts"
   }
 }

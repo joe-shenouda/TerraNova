@@ -1,0 +1,13 @@
+# Terra Nova web image (Next.js 16 on Node 24)
+FROM node:24-alpine
+RUN npm install -g pnpm@10
+WORKDIR /app
+COPY . .
+# Pass the public API URL at build time if the browser should call a different host:
+#   docker build -f Dockerfile.web --build-arg NEXT_PUBLIC_API_BASE=http://localhost:4000 -t terra-web .
+ARG NEXT_PUBLIC_API_BASE=http://localhost:4000
+ENV NEXT_PUBLIC_API_BASE=$NEXT_PUBLIC_API_BASE
+RUN pnpm install --no-frozen-lockfile && pnpm --filter @terra/web build
+EXPOSE 3000
+ENV NODE_ENV=production
+CMD ["pnpm", "--filter", "@terra/web", "start"]

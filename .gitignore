@@ -7,3 +7,5 @@ out/
 *.log
 .DS_Store
 apps/web/public/cesium/
+
+*.tsbuildinfo

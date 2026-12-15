@@ -1,0 +1,11 @@
+# Terra Nova API image (Fastify on Node 24, TypeScript runs natively on Node 24+)
+FROM node:24-alpine
+RUN npm install -g pnpm@10
+WORKDIR /app
+COPY . .
+RUN pnpm install --no-frozen-lockfile
+EXPOSE 4000
+ENV NODE_ENV=production
+# Optional: mount a Postgres connection string to persist sessions
+#   docker run -p 4000:4000 -e DATABASE_URL=postgres://terra:terra@host.docker.internal:5432/terra terra-api
+CMD ["node", "apps/api/src/server.ts"]

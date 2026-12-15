@@ -1,0 +1,9 @@
+node_modules
+.next
+.git
+apps/web/.next
+apps/web/public/cesium
+*.log
+.env
+.env.*
+screenshot.png
