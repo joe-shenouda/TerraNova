@@ -9,6 +9,8 @@ export function Globe(props: { year: number }) {
     let destroyed = false;
 
     async function init() {
+      // Cesium loads its workers and textures from CESIUM_BASE_URL.
+      (window as unknown as { CESIUM_BASE_URL?: string }).CESIUM_BASE_URL = "/cesium/";
       const Cesium = await import("cesium");
       if (destroyed) return;
 

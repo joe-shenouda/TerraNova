@@ -2,6 +2,8 @@
 
 Terra Nova is a runnable MVP foundation for a globe-first geospatial exploration platform: an interactive 3D globe where you can search places, switch layers, scrub a timeline and read results in an info panel - backed by a typed Fastify API, shared contracts and a local PostGIS / Redis / MinIO stack.
 
+![Terra Nova globe with search, layers and info panel](screenshot.png)
+
 It is deliberately a foundation, not the finished planet-scale system: the seams are in the right place so real data sources, persistence and streaming can be plugged in next.
 
 ## What is in the box
@@ -50,6 +52,8 @@ pnpm dev
 | API docs (Swagger UI) | http://localhost:4000/docs |
 | Adminer (DB UI) | http://localhost:8080 |
 | MinIO console | http://localhost:9001 (user `terra`, password `terra-password`) |
+
+The web `dev` and `build` scripts first copy Cesium's static assets (workers, widgets, textures) into `apps/web/public/cesium` via `apps/web/scripts/copy-cesium.mjs`, so the globe renders without manual setup.
 
 Other scripts: `pnpm -r build` (full production build), `pnpm lint`, `pnpm format`.
 
