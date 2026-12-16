@@ -1,5 +1,7 @@
 # Terra Nova - Geospatial Intelligence MVP (monorepo)
 
+[![OpenSSF Scorecard](https://api.securityscorecards.dev/projects/github.com/joe-shenouda/TerraNova/badge)](https://securityscorecards.dev/viewer/?uri=github.com/joe-shenouda/TerraNova)
+
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 
 Terra Nova is a runnable MVP foundation for a globe-first geospatial exploration platform: an interactive 3D globe where you can search places, switch layers, scrub a timeline and read results in an info panel - backed by a typed Fastify API, shared contracts and a local PostGIS / Redis / MinIO stack.
