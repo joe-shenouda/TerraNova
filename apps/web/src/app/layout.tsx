@@ -3,11 +3,11 @@ import "cesium/Build/Cesium/Widgets/widgets.css";
 import type { Metadata } from "next";
 
 export const metadata: Metadata = {
-  title: "Terra Nova - Live Geospatial Demo (MVP)",
-  description: "Terra Nova MVP - interactive 3D globe with place search, live Open-Meteo weather, layer toggles and a timeline. Static demo of the Next.js + Fastify monorepo.",
+  title: "Terra Nova - Static Client Demo (MVP)",
+  description: "Static client demo of the Terra Nova Next.js front end (the Fastify API is not deployed here): 3D globe with Open-Meteo geocoding/weather, click-to-pin reverse geocoding and USGS earthquakes.",
   openGraph: {
-    title: "Terra Nova - Live Geospatial Demo",
-    description: "Interactive 3D Cesium globe with place search, live Open-Meteo weather, layers and timeline.",
+    title: "Terra Nova - Static Client Demo",
+    description: "Static client demo of the Terra Nova 3D Cesium globe: Open-Meteo geocoding/weather and USGS earthquakes, no Fastify API connected.",
     type: "website",
     url: "https://joe-shenouda.github.io/TerraNova/",
     images: ["https://raw.githubusercontent.com/joe-shenouda/TerraNova/main/social-preview.png"]
