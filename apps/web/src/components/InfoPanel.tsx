@@ -13,7 +13,8 @@ const SECTION_TITLES: Record<string, string> = {
 const LAYER_ROWS: { key: keyof LayerState; label: string; hint: string }[] = [
   { key: "lighting", label: "Sun lighting (day / night)", hint: "Shows the day/night terminator on the globe." },
   { key: "atmosphere", label: "Atmosphere glow", hint: "Blue haze around the limb of the Earth." },
-  { key: "fog", label: "Distance fog", hint: "Fades the horizon when you zoom out." }
+  { key: "fog", label: "Distance fog", hint: "Fades the horizon when you zoom out." },
+  { key: "quakes", label: "USGS earthquakes (M2.5+, 24h)", hint: "Live earthquake markers from the USGS GeoJSON feed, sized by magnitude." }
 ];
 
 export function InfoPanel(props: {
@@ -44,7 +45,7 @@ export function InfoPanel(props: {
       <div className="space-y-4 p-4">
         {props.demoActive && (
           <div className="rounded-lg bg-sky-500/15 p-2 text-[11px] text-sky-100 ring-1 ring-sky-400/30">
-            Static demo: search runs in your browser and weather is fetched directly from Open-Meteo (no API server needed).
+            Static demo: live place search via Open-Meteo geocoding, click the globe to drop a pin with reverse geocoding, and weather is fetched directly from Open-Meteo.
           </div>
         )}
         {section === "places" && (

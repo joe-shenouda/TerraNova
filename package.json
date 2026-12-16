@@ -7,7 +7,7 @@
     "build": "pnpm -r build",
     "lint": "pnpm -r lint",
     "format": "pnpm -r format",
-    "test": "pnpm --filter @terra/shared test && pnpm --filter @terra/api test"
+    "test": "pnpm --filter @terra/shared test && pnpm --filter @terra/api test && pnpm --filter @terra/web test"
   },
   "pnpm": {
     "overrides": {

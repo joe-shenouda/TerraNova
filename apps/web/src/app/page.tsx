@@ -7,6 +7,7 @@ import { TimeSlider } from "../components/TimeSlider";
 import { InfoPanel } from "../components/InfoPanel";
 import { Globe, type LayerState } from "../components/Globe";
 import { searchDemoPlaces, fetchDemoWeather } from "../lib/localDemo";
+import { geocodePlaces, reverseGeocodeName } from "../lib/geocode";
 
 const API_BASE = process.env.NEXT_PUBLIC_API_BASE ?? "http://localhost:4000";
 const DEMO_MODE = process.env.NEXT_PUBLIC_DEMO_MODE === "1";
@@ -19,7 +20,7 @@ export default function Page() {
   const [weather, setWeather] = useState<WeatherResponse | null>(null);
   const [searchError, setSearchError] = useState<string | null>(null);
   const [demoActive, setDemoActive] = useState(DEMO_MODE);
-  const [layers, setLayers] = useState<LayerState>({ lighting: true, atmosphere: true, fog: true });
+  const [layers, setLayers] = useState<LayerState>({ lighting: true, atmosphere: true, fog: true, quakes: true });
 
   async function onSearch(q: string) {
     if (!q.trim()) return;
@@ -28,7 +29,13 @@ export default function Page() {
     setSearchError(null);
     if (DEMO_MODE) {
       setDemoActive(true);
-      const data = searchDemoPlaces(q);
+      let data
+      try {
+        data = await geocodePlaces(q);
+        if (data.results.length === 0) data = searchDemoPlaces(q);
+      } catch {
+        data = searchDemoPlaces(q);
+      }
       setSearch(data);
       const first = data.results[0];
       if (first) setWeather(await fetchDemoWeather(first.lat, first.lon));
@@ -54,9 +61,20 @@ export default function Page() {
     setLayers((prev) => ({ ...prev, [key]: !prev[key] }));
   }
 
+  async function onGlobePick(lat: number, lon: number) {
+    setPanelOpen(true);
+    setActive("places");
+    setDemoActive(DEMO_MODE);
+    const name = DEMO_MODE ? await reverseGeocodeName(lat, lon) : lat.toFixed(3) + ", " + lon.toFixed(3);
+    setSearch({ query: "map pick", results: [{ id: "pick:" + lat + "," + lon, name, kind: "coordinate", lat, lon }] });
+    if (DEMO_MODE) {
+      setWeather(await fetchDemoWeather(lat, lon));
+    }
+  }
+
   return (
     <div className="relative h-screen w-screen">
-      <Globe year={year} layers={layers} />
+      <Globe year={year} layers={layers} onPick={(lat, lon) => { void onGlobePick(lat, lon); }} />
       <TopBar onSearch={onSearch} />
       <LeftRail active={active} onSelect={(k) => { setActive(k); setPanelOpen(true); }} />
       <TimeSlider value={year} onChange={setYear} />

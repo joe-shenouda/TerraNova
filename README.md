@@ -8,7 +8,7 @@ Terra Nova is a runnable MVP foundation for a globe-first geospatial exploration
 
 ![Terra Nova demo: search Amsterdam and load live Open-Meteo weather on the globe](demo.gif)
 
-**Live demo:** https://joe-shenouda.github.io/TerraNova/ - a static export of the Next.js client. Search runs in your browser against a built-in demo place index and weather is fetched directly from Open-Meteo, so no API server is needed for the demo. The Fastify API, session store and Docker stack in this repository remain available for full local runs.
+**Live demo:** https://joe-shenouda.github.io/TerraNova/ - a static export of the Next.js client. Live place search uses Open-Meteo geocoding, clicking the globe drops a pin with reverse geocoding, USGS earthquakes (M2.5+, last 24h) render as live markers, and weather comes directly from Open-Meteo - no API server is needed for the demo. The Fastify API, session store and Docker stack in this repository remain available for full local runs.
 
 It is deliberately a foundation, not the finished planet-scale system: the seams are in the right place so real data sources, persistence and streaming can be plugged in next.
 

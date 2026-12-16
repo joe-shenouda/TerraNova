@@ -9,7 +9,7 @@
     "start": "next start -p 3000",
     "lint": "tsc --noEmit -p tsconfig.json",
     "format": "node -e \"console.log('web: noop')\"",
-    "test": "node -e \"console.log('web: no unit tests')\""
+    "test": "node --test tests/geocode.test.mjs"
   },
   "dependencies": {
     "@terra/shared": "workspace:*",
