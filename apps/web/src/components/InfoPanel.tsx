@@ -45,7 +45,7 @@ export function InfoPanel(props: {
       <div className="space-y-4 p-4">
         {props.demoActive && (
           <div className="rounded-lg bg-sky-500/15 p-2 text-[11px] text-sky-100 ring-1 ring-sky-400/30">
-            Static demo: live place search via Open-Meteo geocoding, click the globe to drop a pin with reverse geocoding, and weather is fetched directly from Open-Meteo.
+            Static client demo - the Fastify API is not deployed here. Place search uses Open-Meteo geocoding, clicking the globe drops a pin with reverse geocoding, and weather and USGS earthquakes are fetched directly from your browser.
           </div>
         )}
         {section === "places" && (
