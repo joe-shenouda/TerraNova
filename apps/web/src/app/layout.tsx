@@ -10,9 +10,10 @@ export const metadata: Metadata = {
     description: "Interactive 3D Cesium globe with place search, live Open-Meteo weather, layers and timeline.",
     type: "website",
     url: "https://joe-shenouda.github.io/TerraNova/",
-    images: ["https://raw.githubusercontent.com/joe-shenouda/TerraNova/main/screenshot.png"]
+    images: ["https://raw.githubusercontent.com/joe-shenouda/TerraNova/main/social-preview.png"]
   },
-  twitter: { card: "summary_large_image" }
+  alternates: { canonical: "https://joe-shenouda.github.io/TerraNova/" },
+  twitter: { card: "summary_large_image", images: ["https://raw.githubusercontent.com/joe-shenouda/TerraNova/main/social-preview.png"] }
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
