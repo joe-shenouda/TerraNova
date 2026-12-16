@@ -15,7 +15,8 @@ export function Globe(props: { year: number; layers: LayerState }) {
 
     async function init() {
       // Cesium loads its workers and textures from CESIUM_BASE_URL.
-      (window as unknown as { CESIUM_BASE_URL?: string }).CESIUM_BASE_URL = "/cesium/";
+      const basePath = process.env.NEXT_PUBLIC_BASE_PATH || "";
+      (window as unknown as { CESIUM_BASE_URL?: string }).CESIUM_BASE_URL = basePath + "/cesium/";
       const Cesium = await import("cesium");
       if (destroyed || !elRef.current) return;
       cesiumRef.current = Cesium;
@@ -32,7 +33,10 @@ export function Globe(props: { year: number; layers: LayerState }) {
         geocoder: false,
         homeButton: false,
         sceneModePicker: false,
-        baseLayerPicker: true,
+        baseLayerPicker: false,
+        baseLayer: Cesium.ImageryLayer.fromProviderAsync(
+          Cesium.TileMapServiceImageryProvider.fromUrl(Cesium.buildModuleUrl("Assets/Textures/NaturalEarthII"))
+        ),
         navigationHelpButton: false,
         fullscreenButton: false,
         infoBox: false,

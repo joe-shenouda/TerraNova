@@ -6,8 +6,10 @@ import { LeftRail } from "../components/LeftRail";
 import { TimeSlider } from "../components/TimeSlider";
 import { InfoPanel } from "../components/InfoPanel";
 import { Globe, type LayerState } from "../components/Globe";
+import { searchDemoPlaces, fetchDemoWeather } from "../lib/localDemo";
 
 const API_BASE = process.env.NEXT_PUBLIC_API_BASE ?? "http://localhost:4000";
+const DEMO_MODE = process.env.NEXT_PUBLIC_DEMO_MODE === "1";
 
 export default function Page() {
   const [active, setActive] = useState("places");
@@ -16,6 +18,7 @@ export default function Page() {
   const [search, setSearch] = useState<SearchResponse | null>(null);
   const [weather, setWeather] = useState<WeatherResponse | null>(null);
   const [searchError, setSearchError] = useState<string | null>(null);
+  const [demoActive, setDemoActive] = useState(DEMO_MODE);
   const [layers, setLayers] = useState<LayerState>({ lighting: true, atmosphere: true, fog: true });
 
   async function onSearch(q: string) {
@@ -23,6 +26,14 @@ export default function Page() {
     setPanelOpen(true);
     setActive("places");
     setSearchError(null);
+    if (DEMO_MODE) {
+      setDemoActive(true);
+      const data = searchDemoPlaces(q);
+      setSearch(data);
+      const first = data.results[0];
+      if (first) setWeather(await fetchDemoWeather(first.lat, first.lon));
+      return;
+    }
     try {
       const res = await fetch(API_BASE + "/search?q=" + encodeURIComponent(q));
       if (!res.ok) throw new Error("HTTP " + res.status);
@@ -56,6 +67,7 @@ export default function Page() {
         search={search}
         weather={weather}
         searchError={searchError}
+        demoActive={demoActive}
         layers={layers}
         onLayerChange={onLayerChange}
         year={year}

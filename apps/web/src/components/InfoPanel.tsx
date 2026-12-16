@@ -23,6 +23,7 @@ export function InfoPanel(props: {
   search?: SearchResponse | null;
   weather?: WeatherResponse | null;
   searchError?: string | null;
+  demoActive?: boolean;
   layers: LayerState;
   onLayerChange: (key: keyof LayerState) => void;
   year: number;
@@ -41,6 +42,11 @@ export function InfoPanel(props: {
       </div>
 
       <div className="space-y-4 p-4">
+        {props.demoActive && (
+          <div className="rounded-lg bg-sky-500/15 p-2 text-[11px] text-sky-100 ring-1 ring-sky-400/30">
+            Static demo: search runs in your browser and weather is fetched directly from Open-Meteo (no API server needed).
+          </div>
+        )}
         {section === "places" && (
           <>
             <div className="rounded-xl bg-white/5 p-3 ring-1 ring-white/10">
