@@ -132,6 +132,13 @@ docker run --rm -p 3000:3000 terra-web
 
 Next.js 16, React 19, Cesium, Tailwind CSS 4, TypeScript 7; Fastify 5, @fastify/swagger 9, @fastify/swagger-ui 6, zod 4; pnpm workspaces; Docker Compose (PostGIS, Redis, MinIO).
 
+## Roadmap
+
+- **Real data layers:** plug live weather radar, day/night and traffic layers into the existing layer rail.
+- **Persistent workspaces:** store places, layers and timeline state in PostGIS so sessions can be resumed and shared.
+- **Hosted API:** deploy the Fastify API with managed Postgres so the Pages demo moves from demo mode to live data.
+- **Analysis tools:** distance/area measurement, entity tracks over time and GeoJSON/KML case-map export.
+
 ## Notes
 
 - The web build runs `next build --webpack` because `next.config.mjs` contains a custom `webpack()` config for Cesium, and Next 16's default Turbopack rejects a webpack config without a `turbopack` key.
