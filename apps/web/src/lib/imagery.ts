@@ -66,10 +66,10 @@ export const BASEMAPS: BasemapSpec[] = [
   {
     id: "dark",
     label: "Dark Intel",
-    subtitle: "Retina dark geospatial canvas",
-    url: "https://a.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}@2x.png",
-    maximumLevel: 19,
-    credit: "CARTO / OpenStreetMap contributors",
+    subtitle: "Dark geospatial canvas",
+    url: "https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Dark_Gray_Base/MapServer/tile/{z}/{y}/{x}",
+    maximumLevel: 16,
+    credit: "Esri World Dark Gray Canvas",
     hasBuiltInLabels: true,
   },
 ];
