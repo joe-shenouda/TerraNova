@@ -3,7 +3,7 @@
 Project page: [www.shenouda.nl/terranova](https://www.shenouda.nl/terranova/).
 
 
-[![OpenSSF Scorecard](https://api.securityscorecards.dev/projects/github.com/joe-shenouda/TerraNova/badge)](https://securityscorecards.dev/viewer/?uri=github.com/joe-shenouda/TerraNova)
+[![OpenSSF Scorecard](https://raw.githubusercontent.com/joe-shenouda/joe-shenouda/main/assets/badges/scorecard-TerraNova.svg)](https://securityscorecards.dev/viewer/?uri=github.com/joe-shenouda/TerraNova)
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 
