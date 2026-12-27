@@ -9,11 +9,17 @@ import {
   SearchResponseSchema
 } from "@terra/shared";
 import { fetchWeather } from "./weather.ts";
+import { searchPlaces, createGeocodeCache } from "./geocode.ts";
+import { isOriginAllowed, parseAllowedOrigins } from "./cors.ts";
 import { createSessionStore, type SessionStore } from "./sessionStore.ts";
 
 export interface BuildAppOptions {
   /** Base URL for the Open-Meteo forecast endpoint (defaults to the public API). */
   weatherBaseUrl?: string;
+  /** Base URL for the Open-Meteo geocoding endpoint (defaults to the public API). */
+  geocodeBaseUrl?: string;
+  /** Explicit CORS origin allowlist (defaults to ALLOWED_ORIGINS env or localhost + GitHub Pages). */
+  allowedOrigins?: string[];
   /** Session store; when omitted a memory store is created (or Postgres if DATABASE_URL is set). */
   sessionStore?: SessionStore;
   /** Set to false to keep the logger quiet in tests. */
@@ -33,7 +39,11 @@ export async function buildApp(options: BuildAppOptions = {}) {
     return reply.send(error);
   });
 
-  await app.register(cors, { origin: true, credentials: true });
+  const allowedOrigins = options.allowedOrigins ?? parseAllowedOrigins(process.env.ALLOWED_ORIGINS);
+  await app.register(cors, {
+    origin: (origin, cb) => cb(null, isOriginAllowed(origin, allowedOrigins)),
+    credentials: true
+  });
 
   await app.register(swagger, {
     openapi: { info: { title: "Terra Nova API (MVP)", version: "0.0.1" } }
@@ -41,21 +51,26 @@ export async function buildApp(options: BuildAppOptions = {}) {
   await app.register(swaggerUI, { routePrefix: "/docs" });
 
   const store = options.sessionStore ?? await createSessionStore(process.env.DATABASE_URL, (msg) => app.log.warn(msg));
+  const geocodeCache = createGeocodeCache();
   app.addHook("onClose", async () => { await store.close(); });
 
-  app.get("/health", async () => ({ ok: true, service: "terra-api", version: "0.0.1", sessions: store.kind, weather: "open-meteo+fallback" }));
+  app.get("/health", async () => ({
+    ok: true,
+    service: "terra-api",
+    version: "0.0.1",
+    sessions: store.kind,
+    weather: "open-meteo+fallback",
+    geocoding: "open-meteo+fallback"
+  }));
 
   app.get("/search", async (req) => {
     const Query = z.object({ q: z.string().min(1).max(200) });
     const { q } = Query.parse(req.query);
-
-    return SearchResponseSchema.parse({
-      query: q,
-      results: [
-        { id: "place:ams", name: "Amsterdam", kind: "place", lat: 52.3676, lon: 4.9041, country: "NL" },
-        { id: "poi:eiffel", name: "Eiffel Tower", kind: "poi", lat: 48.8584, lon: 2.2945, country: "FR", admin: "Paris" }
-      ]
+    const response = await searchPlaces(q, {
+      baseUrl: options.geocodeBaseUrl,
+      cache: geocodeCache
     });
+    return SearchResponseSchema.parse(response);
   });
 
   app.get("/weather", async (req) => {

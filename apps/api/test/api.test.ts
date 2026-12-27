@@ -14,6 +14,15 @@ before(async () => {
       res.end(JSON.stringify({ error: "down" }));
       return;
     }
+    if (req.url && req.url.startsWith("/v1/search")) {
+      res.writeHead(200, { "content-type": "application/json" });
+      res.end(JSON.stringify({
+        results: [
+          { id: 2950159, name: "Berlin", latitude: 52.52437, longitude: 13.41053, country_code: "DE", admin1: "State of Berlin" }
+        ]
+      }));
+      return;
+    }
     res.writeHead(200, { "content-type": "application/json" });
     res.end(JSON.stringify({
       current: { time: "2026-12-15T12:00", temperature_2m: 7.5, relative_humidity_2m: 81, wind_speed_10m: 4.2, pressure_msl: 1009.5, weather_code: 61 }
@@ -22,7 +31,12 @@ before(async () => {
   await new Promise<void>((resolve) => mockServer.listen(0, "127.0.0.1", () => resolve()));
   const address = mockServer.address();
   const port = typeof address === "object" && address ? address.port : 0;
-  app = await buildApp({ weatherBaseUrl: "http://127.0.0.1:" + port + "/v1/forecast", logger: false });
+  app = await buildApp({
+    weatherBaseUrl: "http://127.0.0.1:" + port + "/v1/forecast",
+    geocodeBaseUrl: "http://127.0.0.1:" + port + "/v1/search",
+    allowedOrigins: ["https://joe-shenouda.github.io", "http://localhost:5173"],
+    logger: false
+  });
   await app.ready();
 });
 
@@ -39,15 +53,48 @@ test("GET /health reports service, sessions store and weather mode", async () =>
   assert.equal(body.service, "terra-api");
   assert.equal(body.sessions, "memory");
   assert.match(body.weather, /open-meteo/);
+  assert.match(body.geocoding, /open-meteo/);
 });
 
-test("GET /search returns typed results for a query", async () => {
+test("CORS permits allowlisted origins and omits ACAO header for disallowed origins", async () => {
+  const okRes = await app.inject({
+    method: "GET",
+    url: "/health",
+    headers: { origin: "https://joe-shenouda.github.io" }
+  });
+  assert.equal(okRes.headers["access-control-allow-origin"], "https://joe-shenouda.github.io");
+
+  const deniedRes = await app.inject({
+    method: "GET",
+    url: "/health",
+    headers: { origin: "https://evil.example.com" }
+  });
+  assert.equal(deniedRes.headers["access-control-allow-origin"], undefined);
+});
+
+test("GET /search queries Open-Meteo geocoding and returns typed results", async () => {
   const res = await app.inject({ method: "GET", url: "/search?q=berlin" });
   assert.equal(res.statusCode, 200);
   const body = res.json();
   assert.equal(body.query, "berlin");
-  assert.ok(body.results.length >= 2);
+  assert.equal(body.results.length, 1);
+  assert.equal(body.results[0].name, "Berlin");
+  assert.equal(body.results[0].country, "DE");
+});
+
+test("GET /search falls back to offline places when geocoding upstream fails", async () => {
+  const address = mockServer.address();
+  const port = typeof address === "object" && address ? address.port : 0;
+  const fallbackApp = await buildApp({
+    geocodeBaseUrl: "http://127.0.0.1:" + port + "/error",
+    logger: false
+  });
+  await fallbackApp.ready();
+  const res = await fallbackApp.inject({ method: "GET", url: "/search?q=amsterdam" });
+  assert.equal(res.statusCode, 200);
+  const body = res.json();
   assert.equal(body.results[0].name, "Amsterdam");
+  await fallbackApp.close();
 });
 
 test("GET /search rejects an empty query with 400", async () => {
