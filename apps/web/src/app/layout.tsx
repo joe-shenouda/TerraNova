@@ -11,10 +11,10 @@ export const metadata: Metadata = {
     description:
       "Interactive high-resolution 3D Earth globe with satellite imagery, 3D terrain relief, real-time solar terminator, NASA night city lights, weather, and USGS earthquakes.",
     type: "website",
-    url: "https://joe-shenouda.github.io/TerraNova/",
+    url: "https://www.shenouda.nl/terranova/studio/",
     images: ["https://raw.githubusercontent.com/joe-shenouda/TerraNova/main/social-preview.png"],
   },
-  alternates: { canonical: "https://joe-shenouda.github.io/TerraNova/" },
+  alternates: { canonical: "https://www.shenouda.nl/terranova/studio/" },
   twitter: {
     card: "summary_large_image",
     images: ["https://raw.githubusercontent.com/joe-shenouda/TerraNova/main/social-preview.png"],
