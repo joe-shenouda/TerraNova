@@ -1,5 +1,7 @@
 # Terra Nova - Geospatial Intelligence MVP (monorepo)
 
+**Windows desktop app:** download the desktop build from the [latest release](https://github.com/joe-shenouda/TerraNova/releases/latest) (TerraNova-Setup-0.3.0.exe installer, plus a portable TerraNova.exe). It wraps the same app in a native Tauri window using WebView2. Builds are unsigned while code-signing certificate secrets are not configured, so Windows SmartScreen may show an "Unknown publisher" warning; verify the SHA-256 against SHA256SUMS-desktop.txt.
+
 Project page: [www.shenouda.nl/terranova](https://www.shenouda.nl/terranova/).
 
 [![OpenSSF Scorecard](https://raw.githubusercontent.com/joe-shenouda/joe-shenouda/main/assets/badges/scorecard-TerraNova.svg)](https://securityscorecards.dev/viewer/?uri=github.com/joe-shenouda/TerraNova)
