@@ -46,7 +46,7 @@ export async function buildApp(options: BuildAppOptions = {}) {
   });
 
   await app.register(swagger, {
-    openapi: { info: { title: "Terra Nova API (MVP)", version: "0.0.1" } }
+    openapi: { info: { title: "Terra Nova API (MVP)", version: "0.3.0" } }
   });
   await app.register(swaggerUI, { routePrefix: "/docs" });
 
@@ -57,7 +57,7 @@ export async function buildApp(options: BuildAppOptions = {}) {
   app.get("/health", async () => ({
     ok: true,
     service: "terra-api",
-    version: "0.0.1",
+    version: "0.3.0",
     sessions: store.kind,
     weather: "open-meteo+fallback",
     geocoding: "open-meteo+fallback"
