@@ -1,6 +1,7 @@
 import "./globals.css";
 import "cesium/Build/Cesium/Widgets/widgets.css";
 import type { Metadata } from "next";
+import Script from "next/script";
 
 export const metadata: Metadata = {
   title: "Terra Nova — 3D Geospatial Earth Studio",
@@ -24,7 +25,19 @@ export const metadata: Metadata = {
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="en">
-      <body>{children}</body>
+      <body>
+        <Script
+          src="https://www.googletagmanager.com/gtag/js?id=G-DYDFW7EL6L"
+          strategy="beforeInteractive"
+        />
+        <Script id="google-analytics" strategy="beforeInteractive">
+          {`window.dataLayer = window.dataLayer || [];
+function gtag(){dataLayer.push(arguments);}
+gtag('js', new Date());
+gtag('config', 'G-DYDFW7EL6L');`}
+        </Script>
+        {children}
+      </body>
     </html>
   );
 }
